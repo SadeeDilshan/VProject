@@ -349,8 +349,8 @@ $("#share-btn").onclick = async () => {
   try {
     await db.collection("cards").doc(id).set(card);
   } catch (error) {
-    console.error(error);
-    return showNote("Couldn’t save your card. Please try again.");
+    console.error("Firebase save error:", error);
+    return showNote("Firebase error: " + (error.code || error.message));
   }
   const link = location.href.split("#")[0] + "#c-" + id;
   $("#link").value = link;
@@ -381,8 +381,8 @@ async function loadSharedCard(id) {
     fillCard(card, snapshot.data());
     box.replaceChildren(card);
   } catch (error) {
-    console.error(error);
-    box.textContent = "Something went wrong opening this card.";
+    console.error("Firebase load error:", error);
+    box.textContent = "Firebase error: " + (error.code || error.message);
   }
 }
 
