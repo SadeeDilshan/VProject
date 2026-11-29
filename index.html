@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Makes the site fit phone screens -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RACUSJ Valentine ♥ Love Letter Cards</title>
+  <!-- Pretty fonts from Google (free) -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+  <!-- Our design file -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ NAVIGATION BAR (stays pinned at the top) ============ -->
+<header class="nav"><div class="bar">
+  <a class="brand" href="#home">AMORA2027♥</a>
+  <!-- The ☰ button only shows on phones; it opens/closes the menu -->
+  <button id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+  <nav id="menu">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#details">Details</a>
+    <a href="#contact">Contact Us</a>
+    <a class="btn" href="#create">💌 Create a Card</a>
+  </nav>
+</div></header>
+
+<main>
+
+  <!-- ============ VIEW 1: HOME PAGE ============ -->
+  <div class="view on" id="view-home">
+
+    <!-- Hero section (the big welcome area) -->
+    <section class="hero" id="home">
+      <div class="hearts" id="hero-hearts"></div>
+      <div style="position:relative">
+        <h1>Say it with a <span>love letter</span> ♥</h1>
+        <p>Celebrate Valentine with the Rotaract Club of USJ — and write a beautiful, shareable card for the one you love.</p>
+        <a class="btn" href="#create">💌 Create a Card</a>
+        <a class="btn ghost" href="#details">Event Details</a>
+      </div>
+    </section>
+
+    <!-- About section -->
+    <section class="sec" id="about">
+      <h2>About the Project</h2>
+      <p class="sub">RACUSJ Valentine is a celebration of love in every form — partners, friends and family. Alongside our event, we built a little gift for you: a card studio that turns your feelings into a keepsake.</p>
+      <div class="grid">
+        <div class="tile"><span>✍️</span><b>Write</b><p>Describe how you feel and we help shape it into a heartfelt letter.</p></div>
+        <div class="tile"><span>🖼️</span><b>Decorate</b><p>Add your photos on a beautiful background made just for your card.</p></div>
+        <div class="tile"><span>🔗</span><b>Share</b><p>Send one link and your partner opens your card on any phone.</p></div>
+      </div>
+    </section>
+
+    <!-- Details section (tiles are filled in by script.js from the EVENT settings) -->
+    <section class="sec" id="details">
+      <h2>Event Details</h2>
+      <p class="sub">Join us for an evening of love, laughter and community.</p>
+      <div class="grid" id="details-grid"></div>
+    </section>
+
+    <!-- Contact section (tiles are filled in by script.js from the CONTACT settings) -->
+    <section class="sec" id="contact">
+      <h2>Contact Us</h2>
+      <p class="sub">Questions about the event or the card studio? We’d love to hear from you.</p>
+      <div class="grid" id="contact-grid"></div>
+    </section>
+
+    <footer>Made with ♥ by the Rotaract Club of USJ</footer>
+  </div>
+
+  <!-- ============ VIEW 2: CARD CREATOR PAGE ============ -->
+  <div class="view" id="view-create"><div class="sec">
+    <h2>Design Your Love Letter</h2>
+    <p class="sub">Describe your feelings, add your photos, pick a background — then share the link with your partner.</p>
+    <div class="wrap">
+
+      <!-- Left side: the form -->
+      <div>
+        <label for="to">Your partner’s name</label>
+        <input id="to" maxlength="40" placeholder="e.g. Nimali">
+        <label for="from">Your name</label>
+        <input id="from" maxlength="40" placeholder="e.g. Kasun">
+        <label for="feel">How do you feel? (a few words is enough)</label>
+        <textarea id="feel" maxlength="500" placeholder="You make every day brighter, I feel safe with you"></textarea>
+        <p><button class="btn ghost" id="write-btn" type="button">✨ Write my letter from these feelings</button></p>
+        <label for="letter">Your love letter</label>
+        <textarea id="letter" maxlength="1200" style="min-height:190px" placeholder="Write your own, or press the ✨ button above"></textarea>
+        <label>Background</label>
+        <div class="swatches" id="swatches"></div>
+        <label for="photos">Photos (up to 3)</label>
+        <input id="photos" type="file" accept="image/*" multiple>
+        <p><button class="btn" id="share-btn" type="button">💌 Create share link</button></p>
+        <p id="note" role="status"></p>
+        <!-- Shown after the link is created -->
+        <div id="result" hidden>
+          <input id="link" readonly>
+          <button class="btn" id="copy-btn" type="button">Copy link</button>
+          <a class="btn ghost" id="wa-btn" target="_blank" rel="noopener">Send on WhatsApp</a>
+        </div>
+      </div>
+
+      <!-- Right side: live preview of the card -->
+      <div class="preview" id="preview-box"></div>
+    </div>
+  </div></div>
+
+  <!-- ============ VIEW 3: WHAT THE PARTNER SEES ============ -->
+  <div class="view" id="view-card"><div class="sec">
+    <div id="card-box" style="text-align:center"></div>
+    <p style="text-align:center;margin-top:26px"><a class="btn ghost" href="#create">Create your own card</a></p>
+  </div></div>
+
+</main>
+
+<!-- Firebase (free database that stores the cards). "compat" versions work in plain HTML. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- Our program (must come last) -->
+<script src="script.js"></script>
+</body>
+</html>
