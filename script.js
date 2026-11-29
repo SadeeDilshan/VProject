@@ -1,8 +1,9 @@
 /* =====================================================================
-   STEP 1 — YOUR SETTINGS (the only part you need to edit)
+   STEP 1 — YOUR SETTINGS
    ===================================================================== */
 
-// Your Firebase settings (already filled in with your project's values)
+const GROQ_API_KEY = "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";
+
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyC3wFTz_0Rl-AbMO0TI8olKlAbd1WUNKZE",
   authDomain: "racusj-valentine.firebaseapp.com",
@@ -12,7 +13,6 @@ const FIREBASE_CONFIG = {
   appId: "1:841279805102:web:a84448fd40f31fdeee3f3f"
 };
 
-// Event details shown on the website and at the end of every card
 const EVENT = {
   date: "14 February 2027",
   time: "6:00 PM onwards",
@@ -20,7 +20,6 @@ const EVENT = {
   entry: "Entry details coming soon"
 };
 
-// Contact tiles: [emoji, title, text]
 const CONTACT = [
   ["✉️", "Email", "club-email@example.com"],
   ["📞", "Phone", "+94 70 000 0000"],
@@ -28,27 +27,35 @@ const CONTACT = [
 ];
 
 /* =====================================================================
-   STEP 2 — SMALL HELPERS (you don't need to change anything below)
+   STEP 2 — HELPERS & PRESETS
    ===================================================================== */
 
-const $ = (selector) => document.querySelector(selector);   // short name for "find this element"
-const THEMES = ["rose", "night", "gold", "lav"];              // names of the 4 card backgrounds
+const $ = (selector) => document.querySelector(selector);
+const THEMES = ["rose", "night", "gold", "lav"];
 const SWATCH_COLOURS = ["#ff9eb5,#fff0f3", "#1b1040,#d4508b", "#ffecd2,#fcb69f", "#e0c3fc,#8ec5fc"];
 
-// Connect to Firebase when a real key is present (Firebase keys always start with "AIza")
+// Curated wishing-card picture backgrounds
+const BG_PRESETS = [
+  { name: "None", url: "" },
+  { name: "Roses", url: "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=900&q=80" },
+  { name: "Sunset", url: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=900&q=80" },
+  { name: "Starlight", url: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=900&q=80" },
+  { name: "Sakura", url: "https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=900&q=80" },
+  { name: "Lights", url: "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=900&q=80" }
+];
+
 let db = null;
 if (FIREBASE_CONFIG.apiKey.startsWith("AIza")) {
   firebase.initializeApp(FIREBASE_CONFIG);
   db = firebase.firestore();
 }
 
-// Fill the Details and Contact tiles on the home page
 function addTiles(container, rows) {
   rows.forEach(([emoji, title, text]) => {
     const tile = document.createElement("div");
     tile.className = "tile";
     tile.innerHTML = "<span></span><b></b><p></p>";
-    tile.children[0].textContent = emoji;   // textContent is the safe way to put text on a page
+    tile.children[0].textContent = emoji;
     tile.children[1].textContent = title;
     tile.children[2].textContent = text;
     container.append(tile);
@@ -60,7 +67,6 @@ addTiles($("#details-grid"), [
 ]);
 addTiles($("#contact-grid"), CONTACT);
 
-// Create the floating hearts inside an element
 function addHearts(box) {
   for (let i = 0; i < 9; i++) {
     const heart = document.createElement("i");
@@ -73,16 +79,18 @@ function addHearts(box) {
 addHearts($("#hero-hearts"));
 
 /* =====================================================================
-   STEP 3 — THE LOVE CARD (used for the preview AND the partner's page)
+   STEP 3 — THE LOVE CARD
    ===================================================================== */
 
-// Build an empty card
 function makeCard() {
   const card = document.createElement("article");
   card.innerHTML =
     '<div class="hearts"></div><div class="photos"></div>' +
-    '<p class="to">My dearest <b></b>,</p><p class="letter"></p>' +
-    '<p class="from">Forever yours,<br><b></b></p>' +
+    '<div class="letter-sheet">' +
+      '<p class="to">My dearest <b></b>,</p>' +
+      '<p class="letter"></p>' +
+      '<p class="from">Forever yours,<br><b></b></p>' +
+    '</div>' +
     '<div class="invite"><h3>♥ You’re invited ♥</h3>' +
     '<p>Come celebrate Valentine with us at the RACUSJ Valentine event.</p>' +
     '<p><b class="when"></b></p><a class="btn" href="#details">See event details</a></div>';
@@ -91,16 +99,21 @@ function makeCard() {
   return card;
 }
 
-// Put the data (names, letter, theme, photos) into a card
 function fillCard(card, data) {
-  card.className = "card t-" + (THEMES.includes(data.theme) ? data.theme : "rose");
+  const theme = THEMES.includes(data.theme) ? data.theme : "rose";
+  const hasBg = Boolean(data.bgImage && (/^https:\/\//.test(data.bgImage) || /^data:image\/jpeg/.test(data.bgImage)));
+
+  card.className = "card t-" + theme + (hasBg ? " has-bg" : "");
+  card.style.backgroundImage = hasBg ? `url("${data.bgImage}")` : "";
+
   card.querySelector(".to b").textContent = data.to || "love";
   card.querySelector(".letter").textContent = data.letter || "Your letter will appear here…";
   card.querySelector(".from b").textContent = data.from || "Someone special";
-  const tilts = [-4, 3, -2];   // each photo is tilted a little
+
+  const tilts = [-4, 3, -2];
   card.querySelector(".photos").replaceChildren(
     ...(data.photos || [])
-      .filter((p) => /^data:image\/jpeg/.test(p))   // only accept our own JPEG pictures
+      .filter((p) => /^data:image\/jpeg/.test(p))
       .slice(0, 3)
       .map((p, i) => {
         const img = new Image();
@@ -113,10 +126,10 @@ function fillCard(card, data) {
 }
 
 /* =====================================================================
-   STEP 4 — THE CARD CREATOR PAGE
+   STEP 4 — CARD CREATOR & GROQ AI WRITER
    ===================================================================== */
 
-const state = { to: "", from: "", letter: "", theme: "rose", photos: [] };  // what the user has chosen
+const state = { to: "", from: "", letter: "", theme: "rose", bgImage: "", tone: "romantic", photos: [] };
 const preview = makeCard();
 $("#preview-box").append(preview);
 
@@ -128,7 +141,15 @@ function refreshPreview() {
 }
 ["#to", "#from", "#letter"].forEach((id) => $(id).addEventListener("input", refreshPreview));
 
-// Background colour buttons
+// Tone selector
+$("#tones").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-tone]");
+  if (!btn) return;
+  state.tone = btn.dataset.tone;
+  [...$("#tones").children].forEach((b) => b.setAttribute("aria-pressed", b === btn));
+});
+
+// Color theme swatches
 THEMES.forEach((theme, i) => {
   const button = document.createElement("button");
   button.type = "button";
@@ -137,25 +158,46 @@ THEMES.forEach((theme, i) => {
   button.setAttribute("aria-pressed", i === 0);
   button.onclick = () => {
     state.theme = theme;
+    state.bgImage = "";
     [...$("#swatches").children].forEach((b) => b.setAttribute("aria-pressed", b === button));
+    [...$("#bg-presets").children].forEach((b, idx) => b.setAttribute("aria-pressed", idx === 0));
     refreshPreview();
   };
   $("#swatches").append(button);
 });
 
-// Make a photo small (max 440px) so it fits in the free database
-function shrinkPhoto(file) {
+// Wishing-card picture background presets
+BG_PRESETS.forEach((preset, i) => {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.setAttribute("aria-label", preset.name + " background");
+  btn.setAttribute("aria-pressed", i === 0);
+  if (preset.url) {
+    btn.style.backgroundImage = `url("${preset.url}")`;
+  } else {
+    btn.textContent = "None";
+  }
+  btn.onclick = () => {
+    state.bgImage = preset.url;
+    [...$("#bg-presets").children].forEach((b) => b.setAttribute("aria-pressed", b === btn));
+    refreshPreview();
+  };
+  $("#bg-presets").append(btn);
+});
+
+// Compress image helper (for Polaroids & custom background)
+function shrinkPhoto(file, maxSize = 440, quality = 0.65) {
   return new Promise((done) => {
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const scale = Math.min(1, 440 / Math.max(img.width, img.height));
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
         const canvas = document.createElement("canvas");
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        done(canvas.toDataURL("image/jpeg", 0.65));   // photo turned into text, quality 65%
+        done(canvas.toDataURL("image/jpeg", quality));
       };
       img.onerror = () => done(null);
       img.src = reader.result;
@@ -164,49 +206,148 @@ function shrinkPhoto(file) {
     reader.readAsDataURL(file);
   });
 }
+
+// Custom background upload
+$("#bg-upload").onchange = async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const compressed = await shrinkPhoto(file, 720, 0.7);
+  if (compressed) {
+    state.bgImage = compressed;
+    [...$("#bg-presets").children].forEach((b) => b.setAttribute("aria-pressed", "false"));
+    refreshPreview();
+  }
+};
+
+// Polaroid photos upload
 $("#photos").onchange = async (event) => {
-  const files = [...event.target.files].slice(0, 3);   // maximum 3 photos
-  state.photos = (await Promise.all(files.map(shrinkPhoto))).filter(Boolean);
+  const files = [...event.target.files].slice(0, 3);
+  state.photos = (await Promise.all(files.map((f) => shrinkPhoto(f, 440, 0.65)))).filter(Boolean);
   refreshPreview();
 };
 
-const showNote = (text) => ($("#note").textContent = text);   // small message under the buttons
+const showNote = (text) => ($("#note").textContent = text);
 
-// "Write my letter" — builds a letter from the feelings. (This is a template, not AI.)
-$("#write-btn").onclick = () => {
+// Fallback template if AI request fails
+function fallbackLetter(feelings) {
+  const ending = /[.!?]$/.test(feelings) ? "" : ".";
+  return `Every day with you feels like a gift I never knew I needed.\n\n${feelings}${ending}\n\nThank you for being you. This Valentine, and always, my heart is yours.`;
+}
+
+// Groq AI Letter Generator (Streaming + Fast)
+$("#write-btn").onclick = async () => {
   const feelings = $("#feel").value.trim();
   if (!feelings) return showNote("Tell us a few words about how you feel first ♥");
-  const pick = (list) => list[Math.floor(Math.random() * list.length)];   // choose a random line
-  const openers = [
-    "Every day with you feels like a gift I never knew I needed.",
-    "From the moment you came into my life, everything became a little brighter.",
-    "I have been wanting to put my feelings into words, so here I am, trying."
-  ];
-  const closers = [
-    "Thank you for being you. This Valentine, and always, my heart is yours.",
-    "No words are big enough, but I hope this tells you how much you mean to me.",
-    "With you, every ordinary day turns into a beautiful memory."
-  ];
-  const ending = /[.!?]$/.test(feelings) ? "" : ".";   // add a full stop if missing
-  $("#letter").value = pick(openers) + "\n\nHere is what is in my heart: " + feelings + ending + "\n\n" + pick(closers);
-  refreshPreview();
-  showNote("Here’s your letter — change anything you like.");
+
+  const toName = $("#to").value.trim() || "my love";
+  const fromName = $("#from").value.trim() || "someone who adores you";
+  const btn = $("#write-btn");
+
+  btn.disabled = true;
+  btn.textContent = "✨ Writing...";
+  showNote("Crafting your custom love letter…");
+
+  const payload = {
+    model: "openai/gpt-oss-20b",
+    stream: true,
+    temperature: 0.85,
+    max_completion_tokens: 1024,
+    reasoning_effort: "low",
+    messages: [
+      {
+        role: "system",
+        content: "You write creative, genuine, heartfelt Valentine's love letter bodies. Output ONLY the body paragraphs—never include greetings like 'My dearest' or sign-offs like 'Forever yours', because the card already displays them. Keep it to 2-3 short, flowing paragraphs (80-130 words)."
+      },
+      {
+        role: "user",
+        content: `Recipient: ${toName}\nSender: ${fromName}\nTone: ${state.tone}\nPersonal thoughts to weave in naturally: "${feelings}"`
+      }
+    ]
+  };
+
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${GROQ_API_KEY}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData?.error?.message || `HTTP ${res.status}`);
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let fullText = "";
+    let buffer = "";
+
+    $("#letter").value = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+
+      for (const line of lines) {
+        if (!line.startsWith("data:")) continue;
+        const jsonStr = line.slice(5).trim();
+        if (!jsonStr || jsonStr === "[DONE]") continue;
+        try {
+          const chunk = JSON.parse(jsonStr);
+          const part = chunk?.choices?.[0]?.delta?.content || "";
+          if (part) {
+            fullText += part;
+            $("#letter").value = fullText;
+            refreshPreview();
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (!fullText.trim()) throw new Error("Empty response");
+    showNote("Your custom letter is ready — feel free to tweak it ♥");
+  } catch (err) {
+    console.error("Groq error:", err);
+    $("#letter").value = fallbackLetter(feelings);
+    refreshPreview();
+    showNote("AI error: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✨ Generate Custom Letter with AI";
+  }
 };
 
-// "Create share link" — saves the card in Firebase and shows the link
+// Save & Share Card
 $("#share-btn").onclick = async () => {
   refreshPreview();
   if (!state.letter.trim()) return showNote("Please write your letter first ♥");
   if (!db) return showNote("Sharing is not set up yet: paste your Firebase settings into script.js.");
 
-  const card = { to: state.to, from: state.from, letter: state.letter, theme: state.theme, photos: state.photos, at: Date.now() };
-  if (JSON.stringify(card).length > 900000) return showNote("Those photos are too large. Please use fewer or smaller photos.");
+  const card = {
+    to: state.to,
+    from: state.from,
+    letter: state.letter,
+    theme: state.theme,
+    bgImage: state.bgImage,
+    photos: state.photos,
+    at: Date.now()
+  };
 
-  // Random 8-character code that becomes the secret part of the link
+  if (JSON.stringify(card).length > 900000) {
+    return showNote("Those photos are too large. Please use fewer or smaller photos.");
+  }
+
   const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join("");
   showNote("Creating your link…");
   try {
-    await db.collection("cards").doc(id).set(card);   // save to the free database
+    await db.collection("cards").doc(id).set(card);
   } catch (error) {
     console.error(error);
     return showNote("Couldn’t save your card. Please try again.");
@@ -226,7 +367,7 @@ $("#copy-btn").onclick = () => {
 };
 
 /* =====================================================================
-   STEP 5 — WHAT YOUR PARTNER SEES (link ending in #c-xxxxxxxx)
+   STEP 5 — PARTNER VIEW & ROUTING
    ===================================================================== */
 
 async function loadSharedCard(id) {
@@ -245,31 +386,26 @@ async function loadSharedCard(id) {
   }
 }
 
-/* =====================================================================
-   STEP 6 — MENU + PAGE SWITCHING
-   ===================================================================== */
-
 const menu = $("#menu"), burger = $("#burger");
-burger.onclick = () => {                       // ☰ button opens/closes the menu on phones
+burger.onclick = () => {
   const open = menu.classList.toggle("open");
   burger.setAttribute("aria-expanded", open);
 };
 
-// Looks at the address ending (#about, #create, #c-abc123...) and shows the right page
 function route() {
   const hash = location.hash.slice(1) || "home";
   const view = hash === "create" ? "create" : hash.startsWith("c-") ? "card" : "home";
-  menu.classList.remove("open");               // close the phone menu after a click
+  menu.classList.remove("open");
   burger.setAttribute("aria-expanded", "false");
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === "view-" + view));
   if (view === "home") {
     const target = document.getElementById(["home", "about", "details", "contact"].includes(hash) ? hash : "home");
-    target.scrollIntoView({ behavior: "smooth" });   // smooth slide to the section
+    target.scrollIntoView({ behavior: "smooth" });
   } else {
     scrollTo(0, 0);
     if (view === "card") loadSharedCard(hash.slice(2));
   }
 }
-addEventListener("hashchange", route);   // run again whenever the address ending changes
+addEventListener("hashchange", route);
 route();
 refreshPreview();

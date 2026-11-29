@@ -620,3 +620,83 @@ input[type="file"]::file-selector-button {
   padding: 9px 22px;
   font-size: 0.88rem;
 }
+/* ===== AI TONE PILLS ===== */
+.tones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tones button {
+  background: var(--surface-solid);
+  border: 1.5px solid var(--line-strong);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font: 600 0.84rem var(--body);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.tones button:hover { border-color: var(--rose); color: var(--rose); }
+.tones button[aria-pressed="true"] {
+  background: linear-gradient(135deg, var(--rose), var(--rose2));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(216, 27, 96, 0.25);
+}
+
+/* ===== PICTURE BACKGROUND PRESETS ===== */
+.bg-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 10px;
+}
+.bg-presets button {
+  height: 60px;
+  border-radius: 14px;
+  border: 2.5px solid #fff;
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  font: 600 0.72rem var(--body);
+  color: var(--muted);
+  background-color: var(--bg-soft);
+}
+.bg-presets button:hover { transform: translateY(-2px); }
+.bg-presets button[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--rose), 0 8px 18px rgba(216, 27, 96, 0.3);
+  transform: scale(1.04);
+}
+
+/* ===== WISHING CARD PICTURE BACKGROUND MODE ===== */
+.card.has-bg {
+  background-size: cover !important;
+  background-position: center !important;
+  --tx: #ffffff;
+}
+.card.has-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(28, 8, 20, 0.42), rgba(28, 8, 20, 0.65));
+  z-index: 0;
+}
+.card.has-bg .letter-sheet {
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 20px;
+  padding: 20px 18px;
+  margin: 8px 0;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Disabled loading state for AI button */
+.btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+}

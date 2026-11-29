@@ -123,23 +123,39 @@
           </div>
 
           <div class="field">
-            <label for="feel">How do you feel? <span class="hint">(a few words is enough)</span></label>
-            <textarea id="feel" maxlength="500" placeholder="You make every day brighter, I feel safe with you..."></textarea>
-            <button class="btn ghost btn-full" id="write-btn" type="button">✨ Write my letter from these feelings</button>
+            <label for="feel">How do you feel? <span class="hint">(thoughts, memories, inside jokes)</span></label>
+            <textarea id="feel" maxlength="500" placeholder="You make every day brighter, I love our late night talks and how safe I feel with you..."></textarea>
+
+            <label style="margin-top:12px">Letter Style</label>
+            <div class="tones" id="tones">
+              <button type="button" data-tone="romantic" aria-pressed="true">💖 Romantic</button>
+              <button type="button" data-tone="poetic" aria-pressed="false">🌙 Poetic</button>
+              <button type="button" data-tone="playful" aria-pressed="false">✨ Cute & Playful</button>
+              <button type="button" data-tone="deep" aria-pressed="false">💌 Deep & Heartfelt</button>
+            </div>
+
+            <button class="btn ghost btn-full" id="write-btn" type="button">✨ Generate Custom Letter with Gemini AI</button>
           </div>
 
           <div class="field">
             <label for="letter">Your love letter</label>
-            <textarea id="letter" maxlength="1200" style="min-height:190px" placeholder="Write your own, or press the ✨ button above"></textarea>
+            <textarea id="letter" maxlength="1200" style="min-height:190px" placeholder="Write your own, or press the ✨ Gemini AI button above"></textarea>
           </div>
 
           <div class="field">
-            <label>Card Theme</label>
+            <label>Color Themes</label>
             <div class="swatches" id="swatches"></div>
           </div>
 
           <div class="field">
-            <label for="photos">Photos <span class="hint">(up to 3)</span></label>
+            <label>Wishing Card Picture Backgrounds</label>
+            <div class="bg-presets" id="bg-presets"></div>
+            <label for="bg-upload" class="hint" style="margin-top:10px">Or upload your own background picture:</label>
+            <input id="bg-upload" type="file" accept="image/*">
+          </div>
+
+          <div class="field">
+            <label for="photos">Polaroid Photos <span class="hint">(up to 3)</span></label>
             <input id="photos" type="file" accept="image/*" multiple>
           </div>
 
@@ -149,7 +165,6 @@
 
           <p id="note" role="status"></p>
 
-          <!-- Shown after link is created -->
           <div id="result" hidden>
             <label for="link" style="margin-top:0">Your private card link</label>
             <input id="link" readonly>
